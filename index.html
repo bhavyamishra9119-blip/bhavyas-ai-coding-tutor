@@ -1,0 +1,939 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <link rel="icon" type="image/png" href="favicon.png?v=20260826_V600">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+  <title>AI Coding Tutor | Interactive Multi-Language Code & Execution Visualizer</title>
+  <meta name="description" content="Master coding with step-by-step memory, call stack, and event loop visualizer powered by an interactive AI Coding Tutor.">
+  
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600;700&family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- CodeMirror Editor CDN -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/codemirror.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/theme/dracula.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/codemirror.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/mode/javascript/javascript.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/mode/python/python.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/mode/clike/clike.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/mode/xml/xml.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/mode/css/css.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/addon/edit/matchbrackets.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/addon/edit/closebrackets.min.js"></script>
+
+  <!-- KaTeX LaTeX Math Engine -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+
+  <!-- JSHint Linter Engine -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jshint/2.13.6/jshint.min.js"></script>
+
+  <!-- Pyodide Python WebAssembly Engine -->
+  <script src="https://cdn.jsdelivr.net/pyodide/v0.25.0/full/pyodide.js"></script>
+
+  <link rel="manifest" href="/manifest.json">
+  <link rel="stylesheet" href="style.css?v=1788539199185">
+</head>
+<body>
+
+  <!-- App Header -->
+  <header class="app-header">
+    <div class="brand-container">
+      <div class="brand-logo">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="logo-icon">
+          <polyline points="16 18 22 12 16 6"></polyline>
+          <polyline points="8 6 2 12 8 18"></polyline>
+          <line x1="12" y1="2" x2="12" y2="22" stroke-dasharray="2 2"></line>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <h1 class="brand-title"><span class="title-accent">AI</span> Coding Tutor <span class="badge-pro">PRO</span></h1>
+        <p class="brand-subtitle">Interactive Step-by-Step Code Execution & Memory Engine</p>
+      </div>
+    </div>
+
+    <!-- Header Controls -->
+    <div class="header-controls">
+      <!-- Language Selector -->
+      <div class="select-group">
+        <label for="language-select" class="select-label">Language:</label>
+        <select id="language-select" class="custom-select">
+          <option value="javascript">⚡ JavaScript (ES6+)</option>
+          <option value="python">🐍 Python 3.14</option>
+          <option value="cpp">💻 C++ 20</option>
+          <option value="java">☕ Java 17</option>
+          <option value="csharp">🔷 C# (.NET 8)</option>
+          <option value="go">🐹 Go (Golang)</option>
+          <option value="rust">🦀 Rust</option>
+          <option value="php">🐘 PHP 8.3</option>
+          <option value="ruby">💎 Ruby</option>
+          <option value="sql">🗄️ SQL (Database)</option>
+          <option value="c">⚙️ C (GCC)</option>
+          <option value="typescript">📘 TypeScript</option>
+          <option value="html">🌐 HTML / CSS Sandbox</option>
+        </select>
+      </div>
+
+      <!-- AI Provider Selector -->
+      <div class="select-group">
+        <label for="provider-select" class="select-label">AI Provider:</label>
+        <select id="provider-select" class="custom-select">
+          <option value="anthropic">🧠 Anthropic Claude</option>
+          <option value="cerebras">🧠 Cerebras AI</option>
+          <option value="cohere">☕ Cohere AI</option>
+          <option value="gemini">♊ Google Gemini</option>
+          <option value="groq">⚡ Groq Cloud</option>
+          <option value="huggingface">🤗 HuggingFace</option>
+          <option value="mistral">🌊 Mistral AI</option>
+          <option value="nvidia">🟢 NVIDIA NIM</option>
+          <option value="openai">💚 OpenAI</option>
+          <option value="openrouter">🌐 OpenRouter</option>
+          <option value="sambanova">⚡ SambaNova AI</option>
+          <option value="zenmux">✖️ ZenMux AI</option>
+        </select>
+      </div>
+
+      <!-- Full Screen Code Editor Toggle Button -->
+      <button id="fullscreen-editor-btn" class="btn-secondary btn-fullscreen-toggle" title="Toggle Full Screen Code Editor Mode">
+        <svg id="fullscreen-icon-expand" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15">
+          <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"></path>
+        </svg>
+        <svg id="fullscreen-icon-compress" class="hidden" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15">
+          <path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"></path>
+        </svg>
+        <span id="fullscreen-btn-text">Full Screen</span>
+      </button>
+
+      <button id="run-btn" class="btn-primary" title="Execute and generate step-by-step visual trace">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" width="16" height="16"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+        <span>Run & Trace</span>
+      </button>
+
+      <button id="api-settings-btn" class="btn-secondary" title="Configure AI Provider Keys">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+        <span>API Keys</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main 3-Panel Split Workspace -->
+  <main class="main-workspace">
+
+    <!-- PANEL 1: Code Editor & Execution Transport Controls -->
+    <section class="panel panel-editor">
+      <!-- Hidden Explorer Inputs -->
+      <input type="file" id="folder-import-input" webkitdirectory directory multiple hidden />
+      <input type="file" id="file-import-input" multiple hidden />
+
+      <!-- VS Code Workspace Main Flex Container -->
+      <div class="vscode-workspace-container">
+        
+        <!-- VS Code Activity Bar (Far Left vertical bar) -->
+        <div class="vscode-activity-bar">
+          <div class="activity-top">
+            <button class="activity-btn active" id="act-explorer-btn" title="Explorer (Ctrl+Shift+E)">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20"><path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"></path><polyline points="13 2 13 9 20 9"></polyline></svg>
+            </button>
+          </div>
+          <div class="activity-bottom">
+            <button class="activity-btn" id="act-settings-btn" title="Key Settings">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- VS Code File Explorer Sidebar Panel -->
+        <div class="vscode-explorer-panel" id="vscode-explorer-panel">
+          <div class="explorer-panel-header">
+            <span class="explorer-title">EXPLORER</span>
+            <button class="exp-icon-btn" title="More Actions">...</button>
+          </div>
+
+          <div class="explorer-tree-section">
+            <div class="section-title-bar">
+              <div class="section-title-left" id="toggle-explorer-tree">
+                <svg class="chevron-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="12" height="12"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                <span id="project-root-name" class="project-name">WORKSPACE</span>
+              </div>
+              <div class="explorer-toolbar-actions">
+                <button id="exp-new-file" class="exp-icon-btn" title="New File"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="13" height="13"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="12" y1="18" x2="12" y2="12"></line><line x1="9" y1="15" x2="15" y2="15"></line></svg></button>
+                <button id="exp-new-folder" class="exp-icon-btn" title="New Folder"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="13" height="13"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path><line x1="12" y1="11" x2="12" y2="17"></line><line x1="9" y1="14" x2="15" y2="14"></line></svg></button>
+                <button id="exp-refresh" class="exp-icon-btn" title="Refresh Explorer"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="13" height="13"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg></button>
+                <button id="exp-collapse" class="exp-icon-btn" title="Collapse Folders"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="13" height="13"><polyline points="4 14 10 14 10 20"></polyline><polyline points="20 10 14 10 14 4"></polyline><line x1="14" y1="10" x2="21" y2="3"></line><line x1="3" y1="21" x2="10" y2="14"></line></svg></button>
+              </div>
+            </div>
+
+            <!-- Dynamic File Tree View Area -->
+            <div id="explorer-tree-content" class="explorer-tree-content">
+              <!-- Rendered VS Code Tree -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Code Editor Area -->
+        <div class="vscode-editor-main">
+
+      <!-- VS Code Style Multi-File Tab Bar -->
+      <div class="vscode-tab-bar" id="vscode-tab-bar">
+        <div id="vscode-tabs-list" class="vscode-tabs-list">
+          <!-- Dynamic VS Code Tabs -->
+        </div>
+        <div class="tab-actions-group">
+          <button id="add-vscode-tab-btn" class="add-tab-btn" title="Create New File">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="14" height="14">
+              <line x1="12" y1="5" x2="12" y2="19"></line>
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+            </svg>
+          </button>
+          <button id="open-file-tab-btn" class="add-tab-btn" title="Open File / Folder">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="13" height="13">
+              <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
+            </svg>
+          </button>
+          <button id="convert-code-btn" class="add-tab-btn btn-convert-ai" title="Convert code language">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="13" height="13">
+              <path d="M16 3l4 4-4 4"></path>
+              <path d="M20 7H4"></path>
+              <path d="M8 21l-4-4 4-4"></path>
+              <path d="M4 17h16"></path>
+            </svg>
+          </button>
+          <button id="export-code-btn" class="add-tab-btn" title="Export Code File">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="13" height="13">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="7 10 12 15 17 10"></polyline>
+              <line x1="12" y1="15" x2="12" y2="3"></line>
+            </svg>
+          </button>
+          <button id="github-push-btn" class="add-tab-btn" title="Push Workspace to GitHub">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14">
+              <path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"></path>
+            </svg>
+          </button>
+          <button id="clear-editor-btn" class="add-tab-btn" title="Clear Editor">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="13" height="13"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Editor Container -->
+      <div class="editor-wrapper" id="editor-wrapper">
+        <textarea id="code-editor"></textarea>
+      </div>
+
+      <!-- Unique AI Tutor Launchpad & Welcome Dashboard (Shown when no file is opened) -->
+      <div id="workspace-welcome-dashboard" class="workspace-welcome-dashboard hidden">
+        <div class="welcome-hero">
+          <div class="welcome-badge">⚡ Bhavya's AI Workspace Engine</div>
+          <h1 class="welcome-title">AI Coding Tutor & Execution Studio</h1>
+          <p class="welcome-subtitle">Open a local folder, clone any GitHub repository, or choose an interactive algorithm sandbox to inspect call stacks, memory frames, and live traces.</p>
+        </div>
+
+        <div class="welcome-grid">
+          <div class="welcome-action-card" id="welcome-open-folder-card">
+            <div class="welcome-card-icon">📁</div>
+            <h3 class="welcome-card-title">Open Local Folder</h3>
+            <p class="welcome-card-desc">Load a folder from your disk into the interactive debugger.</p>
+          </div>
+
+          <div class="welcome-action-card" id="welcome-clone-repo-card">
+            <div class="welcome-card-icon">🐙</div>
+            <h3 class="welcome-card-title">Clone Repository</h3>
+            <p class="welcome-card-desc">Import any GitHub repo directly into your live workspace.</p>
+          </div>
+
+          <div class="welcome-action-card" id="welcome-new-file-card">
+            <div class="welcome-card-icon">📄</div>
+            <h3 class="welcome-card-title">New Code File</h3>
+            <p class="welcome-card-desc">Start fresh with Python, C++, Java, JavaScript, or Rust.</p>
+          </div>
+        </div>
+
+        <div class="welcome-section-header">
+          <span>Interactive Algorithm & Debugger Sandboxes</span>
+        </div>
+
+        <div class="welcome-presets-grid">
+          <div class="preset-chip" data-preset="recursion">
+            <span style="font-size: 20px;">🐍</span>
+            <div>
+              <div class="preset-chip-title">Recursion Tree & Factorial</div>
+              <div class="preset-chip-lang">Python 3.14 • Call Stack Unwinding</div>
+            </div>
+          </div>
+
+          <div class="preset-chip" data-preset="bubble-sort">
+            <span style="font-size: 20px;">💻</span>
+            <div>
+              <div class="preset-chip-title">Bubble Sort & OOP Class</div>
+              <div class="preset-chip-lang">C++ 20 • Memory Swap Trace</div>
+            </div>
+          </div>
+
+          <div class="preset-chip" data-preset="event-loop">
+            <span style="font-size: 20px;">⚡</span>
+            <div>
+              <div class="preset-chip-title">Event Loop & Microtasks</div>
+              <div class="preset-chip-lang">JavaScript • Web APIs & Callback Queue</div>
+            </div>
+          </div>
+
+          <div class="preset-chip" data-preset="binary-search">
+            <span style="font-size: 20px;">☕</span>
+            <div>
+              <div class="preset-chip-title">Binary Search Algorithm</div>
+              <div class="preset-chip-lang">Java • Pointers & Scope Visualizer</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- VS Code Diagnostic Status Bar -->
+      <div id="error-lens-status-bar" class="error-lens-status-bar">
+        <div id="error-lens-badge" class="error-lens-status-badge clean">
+          <span>✅ No Diagnostics Found</span>
+        </div>
+      </div>
+
+        </div> <!-- /.vscode-editor-main -->
+      </div> <!-- /.vscode-workspace-container -->
+
+      <!-- Execution Player Controls (Time Machine Toolbar) -->
+      <div class="execution-player">
+        <div class="player-buttons">
+          <button id="btn-reset" class="player-btn" title="Reset Trace (Start over)">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><path d="M3 2v6h6"></path><path d="M3 13a9 9 0 1 0 3-7.7L3 8"></path></svg>
+          </button>
+          <button id="btn-prev" class="player-btn" title="Step Back (Previous Line)">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" width="16" height="16"><polygon points="19 20 9 12 19 4 19 20"></polygon><line x1="5" y1="19" x2="5" y2="5" stroke="currentColor" stroke-width="2"></line></svg>
+          </button>
+          <button id="btn-play-pause" class="player-btn btn-play" title="Auto Play / Pause Trace">
+            <svg id="play-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" width="18" height="18"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+            <svg id="pause-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" width="18" height="18" class="hidden"><rect x="6" y="4" width="4" height="16"></rect><rect x="14" y="4" width="4" height="16"></rect></svg>
+          </button>
+          <button id="btn-next" class="player-btn" title="Step Forward (Next Line)">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" width="16" height="16"><polygon points="5 4 15 12 5 20 5 4"></polygon><line x1="19" y1="5" x2="19" y2="19" stroke="currentColor" stroke-width="2"></line></svg>
+          </button>
+        </div>
+
+        <!-- Scrubber Range Bar -->
+        <div class="scrubber-container">
+          <input type="range" id="step-scrubber" min="0" max="0" value="0" step="1">
+          <span id="step-counter" class="step-counter">Step 0 / 0</span>
+        </div>
+
+        <!-- Speed Selector -->
+        <div class="speed-selector">
+          <span class="speed-label">Speed:</span>
+          <select id="speed-select" class="speed-dropdown">
+            <option value="1500">0.5x</option>
+            <option value="800" selected>1.0x</option>
+            <option value="400">2.0x</option>
+            <option value="150">4.0x</option>
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <!-- Resizer 1 (Editor Splitter) -->
+    <div id="resizer-1" class="panel-resizer" title="Drag left or right to resize code editor width"></div>
+
+    <!-- PANEL 2: Step Visualizer & Memory Engine -->
+    <section class="panel panel-visualizer">
+      <div class="panel-header">
+        <!-- Visualizer Tabs -->
+        <div class="tab-bar">
+          <button class="tab-btn active" data-tab="tab-memory">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15"><rect x="2" y="2" width="20" height="8" rx="2" ry="2"></rect><rect x="2" y="14" width="20" height="8" rx="2" ry="2"></rect><line x1="6" y1="6" x2="6.01" y2="6"></line><line x1="6" y1="18" x2="6.01" y2="18"></line></svg>
+            <span>Memory & Stack</span>
+          </button>
+          <button class="tab-btn" data-tab="tab-eventloop">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15"><path d="M21.5 2v6h-6"></path><path d="M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"></path></svg>
+            <span>Event Loop & Queue</span>
+          </button>
+          <button class="tab-btn" data-tab="tab-console">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15"><polyline points="4 17 10 11 4 5"></polyline><line x1="12" y1="19" x2="20" y2="19"></line></svg>
+            <span>Console Output</span>
+          </button>
+          <button class="tab-btn" data-tab="tab-complexity">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15"><path d="M18 20V10"></path><path d="M12 20V4"></path><path d="M6 20v-6"></path></svg>
+            <span>Big-O Complexity</span>
+          </button>
+          <button class="tab-btn" data-tab="tab-pointers">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"></path></svg>
+            <span>Pointers & Arrays</span>
+          </button>
+        </div>
+        <div class="panel-header-actions">
+          <button id="reopen-tutor-btn" class="btn-secondary btn-reopen-ai hidden" title="Show AI Tutor Panel">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="16" height="16">
+              <line x1="6" y1="4" x2="6" y2="20"></line>
+              <line x1="12" y1="4" x2="12" y2="20"></line>
+              <line x1="18" y1="4" x2="18" y2="20"></line>
+            </svg>
+            <span>Show AI</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Tab Content Area -->
+      <div class="tab-content-area">
+
+        <!-- TAB 1: Memory & Stack Visualizer -->
+        <div id="tab-memory" class="tab-panel active">
+          <div class="visualizer-grid">
+            <!-- Call Stack Box -->
+            <div class="vis-card card-stack">
+              <div class="card-header">
+                <span class="card-title">📚 Call Stack (Execution Frames)</span>
+                <span id="stack-count" class="badge-count">0 frames</span>
+              </div>
+              <div id="call-stack-container" class="stack-list">
+                <div class="empty-state">No execution active. Click "Run & Trace" to inspect call stack frames.</div>
+              </div>
+            </div>
+
+            <!-- Memory Heap & Variables Box -->
+            <div class="vis-card card-variables">
+              <div class="card-header">
+                <span class="card-title">📦 Variables Scope & Memory Heap</span>
+                <span id="var-count" class="badge-count">0 variables</span>
+              </div>
+              <div id="variables-container" class="variables-grid">
+                <div class="empty-state">No variables initialized in current frame.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 2: Event Loop & Callback Queue (LatentFlip Loupe Style) -->
+        <div id="tab-eventloop" class="tab-panel">
+          <div class="event-loop-architecture">
+            <!-- Call Stack Box -->
+            <div class="el-box el-stack">
+              <div class="el-header">1. Call Stack</div>
+              <div id="el-stack-list" class="el-content">
+                <div class="el-item empty">Stack Empty</div>
+              </div>
+            </div>
+
+            <!-- Web APIs / Background Threads -->
+            <div class="el-box el-webapis">
+              <div class="el-header">2. Web APIs / Background Threads</div>
+              <div id="el-webapi-list" class="el-content">
+                <div class="el-item empty">No pending async tasks</div>
+              </div>
+            </div>
+
+            <!-- Callback Queue -->
+            <div class="el-box el-queue">
+              <div class="el-header">3. Callback / Task Queue</div>
+              <div id="el-queue-list" class="el-content">
+                <div class="el-item empty">Queue Empty</div>
+              </div>
+            </div>
+
+            <!-- Event Loop Tick Spinner -->
+            <div class="el-spinner-container">
+              <div class="el-spinner"></div>
+              <span class="el-spinner-label">Event Loop Active</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 3: Console Output -->
+        <div id="tab-console" class="tab-panel">
+          <!-- Custom Interactive Line-by-Line Debugger Input Dock (Positioned at TOP for Instant Comfort & Zero Scrolling) -->
+          <div id="debugger-input-dock" class="debugger-input-dock hidden">
+            <div id="debugger-paused-status" class="debugger-status-title">⚡ Debugger Paused at Line X: cin &gt;&gt; var;</div>
+            <form id="debugger-input-form" class="debugger-input-form" onsubmit="return false;">
+              <input type="text" id="debugger-interactive-input" class="debugger-input-field" placeholder="Type input value...">
+              <button type="submit" id="debugger-submit-input-btn" class="debugger-submit-btn">Submit Input ↵</button>
+            </form>
+          </div>
+
+          <div class="stdin-box" style="margin-bottom: 12px; background: rgba(0,0,0,0.3); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 12px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+              <span style="font-size: 12px; font-weight: 600; color: var(--text-muted);">⌨️ Program Input (stdin / cin)</span>
+              <span style="font-size: 11px; color: #a0aec0;">Space-separated values (e.g. size array_elements)</span>
+            </div>
+            <input type="text" id="stdin-input-field" class="modal-input" value="" placeholder="Optional: Type space-separated values before running (e.g. 5 10 20 30 40 50)" style="width: 100%; font-family: monospace; font-size: 13px; background: rgba(15, 23, 42, 0.8);">
+          </div>
+          <div class="console-box">
+            <div class="console-header">
+              <div style="display: flex; align-items: center; gap: 8px;">
+                <span style="color: #38bdf8; font-size: 13px;">💻</span>
+                <span style="font-weight: 600; font-size: 12px; color: var(--text-primary); letter-spacing: 0.02em;">Program Output</span>
+              </div>
+              <button id="clear-console-btn" class="btn-text" title="Clear Output">Clear Console</button>
+            </div>
+            <pre id="console-output" class="console-logs">System ready. Click "Run & Trace" to execute your code.</pre>
+          </div>
+        </div>
+
+        <!-- TAB 4: Big-O Complexity & Real-Time Performance Profiler -->
+        <div id="tab-complexity" class="tab-panel">
+          <div class="complexity-container">
+            
+            <!-- Real-Time Complexity Overview Cards -->
+            <div class="complexity-grid">
+              <div class="complexity-card card-time">
+                <div class="card-top-row">
+                  <h3>⏱️ Real-Time Time Complexity</h3>
+                  <span id="time-complexity-formula" class="formula-badge">T(n) = O(1)</span>
+                </div>
+                <div id="time-complexity-badge" class="badge-complexity">O(1) - Constant Time</div>
+                <p id="time-complexity-desc" class="complexity-desc">Code executes in fixed constant time O(1) independent of input size n.</p>
+              </div>
+
+              <div class="complexity-card card-space">
+                <div class="card-top-row">
+                  <h3>💾 Real-Time Space Complexity</h3>
+                  <span id="space-complexity-formula" class="formula-badge">S(n) = O(1)</span>
+                </div>
+                <div id="space-complexity-badge" class="badge-complexity badge-space">O(1) - Auxiliary Space</div>
+                <p id="space-complexity-desc" class="complexity-desc">Fixed stack memory footprint O(1) with 0 heap allocations.</p>
+              </div>
+            </div>
+
+            <!-- Live Performance Profiler Metrics Bar -->
+            <div class="live-profiler-bar">
+              <div class="profiler-metric">
+                <span class="profiler-label">⚡ Measured Execution Time</span>
+                <span id="metric-exec-time" class="profiler-value value-cyan">0.82 ms</span>
+              </div>
+              <div class="profiler-metric">
+                <span class="profiler-label">🔢 Step Instructions</span>
+                <span id="metric-instruction-steps" class="profiler-value value-purple">14 steps</span>
+              </div>
+              <div class="profiler-metric">
+                <span class="profiler-label">🧠 Stack Memory</span>
+                <span id="metric-memory-usage" class="profiler-value value-emerald">12 Bytes</span>
+              </div>
+              <div class="profiler-metric">
+                <span class="profiler-label">📈 Scaling Growth</span>
+                <span id="metric-scaling-growth" class="profiler-value value-amber">Flat O(1)</span>
+              </div>
+            </div>
+
+            <!-- Algorithmic Structure & Resource Breakdown Table -->
+            <div class="complexity-breakdown-card">
+              <h3>📊 Live Algorithmic Diagnostics & Code Construct Breakdown</h3>
+              <table class="complexity-metrics-table">
+                <tbody>
+                  <tr>
+                    <td>🔄 Maximum Loop Nesting</td>
+                    <td id="metric-loop-depth">0 loops (O(1) Constant)</td>
+                  </tr>
+                  <tr>
+                    <td>⚡ Dominant Control Flow</td>
+                    <td id="metric-control-flow">Switch-Case & Conditional If-Else</td>
+                  </tr>
+                  <tr>
+                    <td>📦 Memory Footprint</td>
+                    <td id="metric-memory-alloc">12 Bytes stack memory (3 scalar variables)</td>
+                  </tr>
+                  <tr>
+                    <td>🔁 Call Stack Recursion</td>
+                    <td id="metric-recursion">None (Single Frame)</td>
+                  </tr>
+                  <tr>
+                    <td>🏷️ Asymptotic Class</td>
+                    <td id="metric-asymptotic-class" style="color: var(--accent-cyan);">Constant O(1)</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- TAB 5: Pointer & Array Memory Visualizer -->
+        <div id="tab-pointers" class="tab-panel">
+          <div class="ptr-vis-container">
+            <div class="ptr-vis-header">
+              <span class="ptr-vis-title">🔗 Real-Time Pointer & Array Memory Visualizer</span>
+              <span id="ptr-step-label" class="ptr-step-label">Step 0 / 0</span>
+            </div>
+
+            <!-- Array Bars Visualizer -->
+            <div class="ptr-section">
+              <div class="ptr-section-title">📦 Array / Data Structure State</div>
+              <div id="array-vis-container" class="array-vis-container">
+                <div class="ptr-empty-state">Run &amp; Trace code with arrays or lists to see elements animate here.</div>
+              </div>
+            </div>
+
+            <!-- Pointer Reference Map -->
+            <div class="ptr-section">
+              <div class="ptr-section-title">🧲 Variable Pointer Reference Map</div>
+              <div id="pointer-map-container" class="pointer-map-container">
+                <div class="ptr-empty-state">Pointer references and heap addresses will appear here during execution.</div>
+              </div>
+            </div>
+
+            <!-- Heap Address Table -->
+            <div class="ptr-section">
+              <div class="ptr-section-title">🗂️ Memory Address Table (Simulated)</div>
+              <div id="heap-table-container" class="heap-table-container">
+                <table class="heap-table" id="heap-addr-table">
+                  <thead><tr><th>Variable</th><th>Type</th><th>Value</th><th>Address</th><th>Size</th></tr></thead>
+                  <tbody id="heap-table-body"><tr><td colspan="5" class="ptr-empty-state">No variables in scope.</td></tr></tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Big-O Growth Curve Chart -->
+            <div class="ptr-section">
+              <div class="ptr-section-title">📈 Big-O Growth Curve Visualizer</div>
+              <div class="bigo-chart-wrapper">
+                <canvas id="bigo-growth-chart" width="480" height="200"></canvas>
+                <div id="bigo-chart-legend" class="bigo-legend"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- Resizer 2 (Visualizer / Tutor Splitter) -->
+    <div id="resizer-2" class="panel-resizer" title="Drag left or right to resize visualizer width"></div>
+
+    <!-- PANEL 3: AI Software Team Assistant -->
+    <section class="panel panel-tutor">
+      <div class="panel-header">
+        <div class="tutor-profile">
+          <button id="toggle-tutor-btn" class="btn-icon btn-toggle-ai" title="Hide AI Panel">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="18" height="18">
+              <line x1="6" y1="4" x2="6" y2="20"></line>
+              <line x1="12" y1="4" x2="12" y2="20"></line>
+              <line x1="18" y1="4" x2="18" y2="20"></line>
+            </svg>
+          </button>
+          <div id="tutor-avatar" class="tutor-avatar">🔍</div>
+          <div class="tutor-info">
+            <h2 id="tutor-name-display" class="tutor-name">Code Reviewer</h2>
+            <span id="tutor-role-display" class="tutor-status">Code Review &amp; Quality Engineer</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Team Member Selector -->
+      <div class="team-selector-bar">
+        <label for="team-member-select" class="team-selector-label">👥 Software Team:</label>
+        <select id="team-member-select" class="team-member-select">
+          <option value="code-reviewer">🔍 Code Reviewer</option>
+          <option value="frontend-dev">🎨 Frontend Developer</option>
+          <option value="backend-dev">⚙️ Backend Developer</option>
+          <option value="fullstack-dev">🌐 Full Stack Developer</option>
+          <option value="cybersecurity">🛡️ Cybersecurity Expert</option>
+          <option value="database-expert">🗄️ Database Expert</option>
+          <option value="api-engineer">🔌 API Engineer</option>
+          <option value="mobile-dev">📱 Mobile Developer</option>
+          <option value="devops-engineer">🚀 DevOps Engineer</option>
+          <option value="ai-ml-engineer">🤖 AI/ML Engineer</option>
+        </select>
+      </div>
+
+      <!-- Quick AI Action Toolbar -->
+      <div class="tutor-quick-actions">
+        <button id="ai-explain-line" class="quick-btn" title="Explain selected code block or line of code">
+          <span>🔍 Explain Code / Line</span>
+        </button>
+        <button id="ai-debug-btn" class="quick-btn" title="Diagnose syntax or logic bugs in selected line or code block">
+          <span>🐞 Debug Code / Line</span>
+        </button>
+        <button id="ai-optimize-btn" class="quick-btn" title="Suggest performance optimizations for selected line or code block">
+          <span>⚡ Optimize / Line</span>
+        </button>
+        <button id="ai-quiz-btn" class="quick-btn" title="Generate interactive coding quiz for selected line or code block">
+          <span>🎯 Quiz Me / Line</span>
+        </button>
+        <button id="ai-review-scorecard-btn" class="quick-btn" title="AI Code Review: Get a detailed code quality scorecard">
+          <span>🏅 Code Review Score</span>
+        </button>
+        <button id="snippet-library-btn" class="quick-btn" title="Open Algorithm Snippet Library (Ctrl+/)">
+          <span>📚 Snippets (Ctrl+/)</span>
+        </button>
+      </div>
+
+      <!-- Chat Output Container -->
+      <div id="tutor-chat-messages" class="tutor-messages">
+        <div class="tutor-msg msg-ai">
+          <div class="msg-avatar" id="welcome-msg-avatar">🔍</div>
+          <div class="msg-body">
+            <p><strong id="welcome-msg-title">Code Reviewer — Ready</strong></p>
+            <p>Select a team member above, paste your code, and ask me anything. I will give you a precise, expert-level answer.</p>
+            <p>Use the quick action buttons to <strong>Explain</strong>, <strong>Debug</strong>, <strong>Optimize</strong>, or <strong>Review</strong> your code instantly.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Chat Input Form -->
+      <form id="tutor-chat-form" class="tutor-input-form">
+        <div class="input-wrapper">
+          <textarea id="tutor-input" placeholder="Ask the Code Reviewer..." rows="1"></textarea>
+          <button type="submit" id="send-tutor-btn" class="send-btn" title="Send message">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" width="16" height="16"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"></path></svg>
+          </button>
+        </div>
+      </form>
+    </section>
+
+  </main>
+
+  <!-- API Key Settings Modal -->
+  <div id="settings-modal" class="modal-overlay hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>⚙️ AI Provider Key Settings</h2>
+        <button id="close-settings-modal" class="btn-close">✕</button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-subtitle">Add your API keys below to unlock unlimited direct AI Tutor responses.</p>
+        
+        <div class="form-group">
+          <label for="anthropic-key-input">Anthropic Claude API Key:</label>
+          <input type="password" id="anthropic-key-input" class="modal-input" placeholder="sk-ant-...">
+        </div>
+
+        <div class="form-group">
+          <label for="cerebras-key-input">Cerebras AI API Key:</label>
+          <input type="password" id="cerebras-key-input" class="modal-input" placeholder="csk-...">
+        </div>
+
+        <div class="form-group">
+          <label for="cohere-key-input">Cohere API Key:</label>
+          <input type="password" id="cohere-key-input" class="modal-input" placeholder="...">
+        </div>
+
+        <div class="form-group">
+          <label for="gemini-key-input">Google Gemini API Key:</label>
+          <input type="password" id="gemini-key-input" class="modal-input" placeholder="AIzaSy...">
+        </div>
+
+        <div class="form-group">
+          <label for="groq-key-input">Groq Cloud API Key:</label>
+          <input type="password" id="groq-key-input" class="modal-input" placeholder="gsk_...">
+        </div>
+
+        <div class="form-group">
+          <label for="huggingface-key-input">HuggingFace Token:</label>
+          <input type="password" id="huggingface-key-input" class="modal-input" placeholder="hf_...">
+        </div>
+
+        <div class="form-group">
+          <label for="mistral-key-input">Mistral AI API Key:</label>
+          <input type="password" id="mistral-key-input" class="modal-input" placeholder="...">
+        </div>
+
+        <div class="form-group">
+          <label for="nvidia-key-input">NVIDIA NIM API Key:</label>
+          <input type="password" id="nvidia-key-input" class="modal-input" placeholder="nvapi-...">
+        </div>
+
+        <div class="form-group">
+          <label for="openai-key-input">OpenAI API Key:</label>
+          <input type="password" id="openai-key-input" class="modal-input" placeholder="sk-...">
+        </div>
+
+        <div class="form-group">
+          <label for="openrouter-key-input">OpenRouter API Key:</label>
+          <input type="password" id="openrouter-key-input" class="modal-input" placeholder="sk-or-v1-...">
+        </div>
+
+        <div class="form-group">
+          <label for="sambanova-key-input">SambaNova API Key:</label>
+          <input type="password" id="sambanova-key-input" class="modal-input" placeholder="sn-...">
+        </div>
+
+        <div class="form-group">
+          <label for="zenmux-key-input">ZenMux API Key:</label>
+          <input type="password" id="zenmux-key-input" class="modal-input" placeholder="zm-...">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button id="save-settings-btn" class="btn-primary">Save Key Settings</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- AI Code Conversion Modal -->
+  <div id="convert-modal" class="modal-overlay hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>🔀 AI Multi-Language Code Converter</h2>
+        <button id="close-convert-modal" class="btn-close">✕</button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-subtitle">🚀 <b>One-Click Hard & Expert Code Compiler:</b> Automatically translates complex algorithms, data structures (heaps, trees, graphs), concurrency/async models, pointers/memory lifecycles, and OOP patterns into idiomatic target code.</p>
+        
+        <div class="form-group">
+          <label for="target-language-select">Target Language:</label>
+          <select id="target-language-select" class="custom-select modal-select">
+            <option value="python">🐍 Python 3.14 (Async, Types & Standard Lib)</option>
+            <option value="javascript">⚡ JavaScript (ES2026 / Modern V8)</option>
+            <option value="typescript">📘 TypeScript 5.x (Strict Types & Generics)</option>
+            <option value="cpp">💻 C++ 20 / 23 (Modern STL, Smart Ptrs & Concepts)</option>
+            <option value="java">☕ Java 21 (Records, Virtual Threads & Streams)</option>
+            <option value="c">⚙️ C (C17 / C23 GCC Pointers & Structs)</option>
+            <option value="csharp">🔷 C# 13 / .NET 9 (LINQ, Async & OOP)</option>
+            <option value="rust">🦀 Rust 2024 (Safe Borrowing & Ownership)</option>
+            <option value="go">🐹 Go 1.24 (Goroutines, Channels & Structs)</option>
+            <option value="kotlin">🎯 Kotlin 2.1 (Null Safety & Coroutines)</option>
+            <option value="swift">🏎️ Swift 6 (Actors & Protocols)</option>
+            <option value="php">🐘 PHP 8.4 (Modern Types & Classes)</option>
+            <option value="ruby">💎 Ruby 3.4 (Idiomatic OOP & Blocks)</option>
+            <option value="sql">🗄️ SQL (ANSI / PostgreSQL Queries)</option>
+            <option value="html">🌐 HTML5 / CSS3 / Web Sandbox</option>
+          </select>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button id="execute-convert-btn" class="btn-primary">✨ Convert Code Now</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Interactive Terminal Program Input Modal -->
+  <div id="program-input-modal" class="modal-overlay hidden">
+    <div class="modal-card" style="max-width: 500px;">
+      <div class="modal-header">
+        <h2>⌨️ Program Input Required (stdin / cin)</h2>
+        <button id="close-program-input-modal" class="btn-close">✕</button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-subtitle">Your code requests interactive input. Provide your custom values below:</p>
+        
+        <div class="form-group">
+          <label for="program-size-input">Enter size of array / value:</label>
+          <input type="number" id="program-size-input" class="modal-input" value="5" min="1" max="50">
+        </div>
+
+        <div class="form-group" style="margin-top: 12px;">
+          <label for="raw-stdin-input">Enter array elements / inputs (space separated):</label>
+          <textarea id="raw-stdin-input" class="modal-input" rows="3" placeholder="e.g. 10 20 30 40 50">10 20 30 40 50</textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button id="submit-program-input-btn" class="btn-primary">▶️ Execute Trace with My Input</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- GitHub Sync & Push Modal -->
+  <div id="github-modal" class="modal-overlay hidden">
+    <div class="modal-card" style="max-width: 520px;">
+      <div class="modal-header">
+        <h2>🐙 Push Workspace to GitHub</h2>
+        <button id="close-github-modal" class="btn-close">✕</button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-subtitle">Directly commit & push all workspace files and folders to your GitHub repository:</p>
+        
+        <div class="form-group">
+          <label for="gh-token-input">GitHub Personal Access Token (PAT):</label>
+          <input type="password" id="gh-token-input" class="modal-input" placeholder="ghp_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx">
+          <small style="color: #94a3b8; font-size: 11px; margin-top: 4px; display: block;">Token is stored safely in your local browser storage.</small>
+        </div>
+
+        <div class="form-group" style="margin-top: 12px;">
+          <label for="gh-repo-input">Repository Name (or username/repo):</label>
+          <input type="text" id="gh-repo-input" class="modal-input" placeholder="e.g. bhavya-coding-projects or username/repo">
+        </div>
+
+        <div class="form-group" style="margin-top: 12px;">
+          <label for="gh-branch-input">Branch Name:</label>
+          <input type="text" id="gh-branch-input" class="modal-input" value="main" placeholder="main">
+        </div>
+
+        <div class="form-group" style="margin-top: 12px;">
+          <label for="gh-commit-msg">Commit Message:</label>
+          <input type="text" id="gh-commit-msg" class="modal-input" value="Update from Bhavya's AI Coding Tutor">
+        </div>
+
+        <div id="gh-status-box" style="margin-top: 14px; padding: 10px 14px; border-radius: 6px; font-size: 12.5px; display: none; line-height: 1.5;"></div>
+      </div>
+      <div class="modal-footer">
+        <button id="execute-github-push-btn" class="btn-primary">🚀 Push to GitHub Now</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Git Clone Repository Modal -->
+  <div id="git-clone-modal" class="modal-overlay hidden">
+    <div class="modal-card" style="max-width: 520px;">
+      <div class="modal-header">
+        <h2>🐙 Clone Git Repository</h2>
+        <button id="close-clone-modal" class="btn-close">✕</button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-subtitle">Import any GitHub repository into Bhavya's AI Coding Workspace:</p>
+        
+        <div class="form-group">
+          <label for="clone-repo-url">GitHub Repository URL or owner/repo:</label>
+          <input type="text" id="clone-repo-url" class="modal-input" placeholder="e.g. https://github.com/octocat/Hello-World or username/repo">
+        </div>
+
+        <div class="form-group" style="margin-top: 12px;">
+          <label for="clone-branch-input">Branch (optional):</label>
+          <input type="text" id="clone-branch-input" class="modal-input" placeholder="main or master (auto-detected)">
+        </div>
+
+        <div id="clone-status-box" style="margin-top: 14px; padding: 10px 14px; border-radius: 6px; font-size: 12.5px; display: none; line-height: 1.5;"></div>
+      </div>
+      <div class="modal-footer">
+        <button id="execute-clone-btn" class="btn-primary">🚀 Clone & Open Workspace</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Snippet Library Modal -->
+  <div id="snippet-library-modal" class="modal-overlay hidden">
+    <div class="modal-card" style="max-width: 700px; max-height: 80vh; overflow: hidden; display: flex; flex-direction: column;">
+      <div class="modal-header">
+        <h2>📚 Algorithm Snippet Library</h2>
+        <button id="close-snippet-modal" class="btn-close">✕</button>
+      </div>
+      <div class="modal-body" style="flex: 1; overflow-y: auto; padding-bottom: 0;">
+        <input type="text" id="snippet-search-input" class="modal-input" placeholder="🔍 Search snippets: bubble sort, binary search, DFS, linked list..." style="margin-bottom: 14px;">
+        <div class="snippet-lang-filters" id="snippet-lang-filters">
+          <button class="snip-filter active" data-lang="all">All</button>
+          <button class="snip-filter" data-lang="javascript">⚡ JS</button>
+          <button class="snip-filter" data-lang="python">🐍 Python</button>
+          <button class="snip-filter" data-lang="cpp">💻 C++</button>
+          <button class="snip-filter" data-lang="java">☕ Java</button>
+        </div>
+        <div id="snippet-grid" class="snippet-grid"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- AI Code Review Scorecard Modal -->
+  <div id="scorecard-modal" class="modal-overlay hidden">
+    <div class="modal-card" style="max-width: 620px;">
+      <div class="modal-header">
+        <h2>🏅 AI Code Review Scorecard</h2>
+        <button id="close-scorecard-modal" class="btn-close">✕</button>
+      </div>
+      <div class="modal-body" id="scorecard-modal-body">
+        <p class="modal-subtitle">Analyzing your code quality across 5 dimensions...</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- WebAssembly Language Runtimes (Pyodide & Tree-Sitter WASM) -->
+  <script src="https://cdn.jsdelivr.net/pyodide/v0.25.0/full/pyodide.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/web-tree-sitter@0.20.8/tree-sitter.js" defer></script>
+  <script src="app.js?v=1788539199185"></script>
+  <script src="/omni-palette.js?v=20260826_V600"></script>
+  <script src="universal-ecosystem-hud.js" defer></script>
+</body>
+</html>
