@@ -1,21 +1,98 @@
 /**
  * ══════════════════════════════════════════════════════════════════
  * APPLICATION: Bhavya's AI Coding Tutor (app.js)
- * SUBSYSTEM: In-Browser IDE, Pyodide WASM Runtime & AST Execution Tracer
- * 
- * CORE CAPABILITIES:
- * 1. Pyodide WebAssembly Engine: Full Python 3 runtime running locally in
- *    the browser with preloaded scientific packages (NumPy, Pandas).
- * 2. Multi-Language CodeMirror IDE: Syntax-highlighted editor supporting
- *    JavaScript, TypeScript, Python, C++, Java, C#, Rust, Go, SQL, and HTML/CSS.
- * 3. Step-by-Step AST Execution Tracer: Visualizes variable call stacks,
- *    loops, conditionals, and pointer references in real time.
- * 4. Virtual Multi-File Project Workspace: Tabbed multi-file file manager
- *    with localStorage auto-persistence and instant run dispatch.
- * 5. Multi-Provider AI Pedagogical Mentor: Dynamic hints, code reviews,
- *    and algorithmic time/space complexity analysis via Groq/OpenAI.
+ * ARCHITECTURE: Bhavya's Multi-Agent Ecosystem Standard
+ *
+ * 📋 MASTER TABLE OF CONTENTS:
+ * 📍 [SECTION 1] - DOM ELEMENT BINDINGS & APP CONFIGURATION
+ *    👉 Editor element bindings, state flags, and language selection catalogs
+ *
+ * 📍 [SECTION 2] - WEBASSEMBLY (WASM) RUNTIME INITIALIZER
+ *    👉 Pyodide Python 3 WASM engine, memory initialization, package preloader
+ *
+ * 📍 [SECTION 3] - CODEMIRROR IDE & MULTI-LANGUAGE SYNTAX SETUP
+ *    👉 Editor configuration, linting, themes, line numbers, and keymaps
+ *
+ * 📍 [SECTION 4] - MULTI-PROVIDER API KEYS & GLOBAL ECOSYSTEM BRIDGE
+ *    👉 Cross-app key loader (Gemini, Groq, OpenRouter) and sync channels
+ *
+ * 📍 [SECTION 5] - EXECUTION TRACER, AST PARSER & STREAMING PIPELINE
+ *    👉 In-browser code execution, stdout capture, and LLM code mentor streaming
+ *
+ * 📍 [SECTION 6] - UI EVENT LISTENERS, KEYBOARD SHORTCUTS & DRAFT AUTO-SAVE
+ *    👉 Ctrl+Enter execute, Esc stop, topic auto-detector, and workspace persistence
+ *
  * ══════════════════════════════════════════════════════════════════
  */
+
+
+// ══════════════════════════════════════════════════════════════════
+// UNIVERSAL ECOSYSTEM KEY BRIDGE (Pillar 1: Single Source of Truth)
+// Resolves API keys across all 24 apps seamlessly from localStorage
+// ══════════════════════════════════════════════════════════════════
+function getGlobalApiKey(provider) {
+  if (!provider) return '';
+  const p = provider.toLowerCase().trim();
+  const direct = localStorage.getItem('bhavya_global_' + p + '_key');
+  if (direct) return direct;
+  if (p === 'gemini' || p === 'google') {
+    return localStorage.getItem('bhavya_ai_gemini_key') || localStorage.getItem('bhavya_gemini_key') || localStorage.getItem('tutor_gemini_key') || '';
+  }
+  if (p === 'groq') {
+    return localStorage.getItem('bhavya_ai_groq_key') || localStorage.getItem('bhavya_groq_key') || localStorage.getItem('tutor_groq_key') || '';
+  }
+  if (p === 'openrouter') {
+    return localStorage.getItem('bhavya_ai_openrouter_key') || localStorage.getItem('bhavya_openrouter_key') || localStorage.getItem('tutor_openrouter_key') || '';
+  }
+  if (p === 'openai') {
+    return localStorage.getItem('bhavya_ai_openai_key') || localStorage.getItem('bhavya_openai_key') || localStorage.getItem('tutor_openai_key') || '';
+  }
+  if (p === 'anthropic') {
+    return localStorage.getItem('bhavya_ai_anthropic_key') || localStorage.getItem('tutor_anthropic_key') || '';
+  }
+  return localStorage.getItem('tutor_' + p + '_key') || '';
+}
+
+
+// ══════════════════════════════════════════════════════════════════
+// UNIVERSAL PRODUCTIVITY SHORTCUTS & SESSION PRESERVATION
+// Features: Ctrl+Enter (Execute), Esc (Stop/Dismiss), Draft Auto-Save
+// ══════════════════════════════════════════════════════════════════
+(function initEcosystemProductivity() {
+  if (typeof window === 'undefined') return;
+  window.addEventListener('DOMContentLoaded', () => {
+    // 1. Auto-Draft Restore & Persistence
+    const draftKey = 'bhavya_draft_coding_tutor';
+    const inputEl = document.getElementById('userInput') || document.querySelector('textarea, input[type="text"]');
+    if (inputEl) {
+      const savedDraft = localStorage.getItem(draftKey);
+      if (savedDraft && !inputEl.value) {
+        inputEl.value = savedDraft;
+      }
+      inputEl.addEventListener('input', () => {
+        localStorage.setItem(draftKey, inputEl.value);
+      });
+    }
+
+    // 2. Universal Keyboard Shortcuts
+    window.addEventListener('keydown', (e) => {
+      // Ctrl+Enter or Cmd+Enter to execute primary action
+      if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+        const btn = document.getElementById('btnRunCode') || document.querySelector('.btn-primary, button[type="submit"]');
+        if (btn && !btn.disabled) {
+          e.preventDefault();
+          btn.click();
+        }
+      }
+      // Escape to close active modals
+      if (e.key === 'Escape') {
+        const closeBtn = document.querySelector('.modal.active .close, .modal-close, [data-dismiss="modal"]');
+        if (closeBtn) closeBtn.click();
+      }
+    });
+  });
+})();
+
 
 /* ==========================================================================
    AI CODING TUTOR - Application Logic & AST Execution Tracer Engine
