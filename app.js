@@ -572,7 +572,8 @@ print("Sorted Array:", sorted_nums)`
   const anthropicKeyInput = document.getElementById('anthropic-key-input');
   const openaiKeyInput = document.getElementById('openai-key-input');
   const nvidiaKeyInput = document.getElementById('nvidia-key-input');
-  const cerebrasKeyInput = document.getElementById('cerebras-key-input');
+  const deepseekKeyInput = document.getElementById('deepseek-key-input');
+  const githubKeyInput = document.getElementById('github-key-input');
   const zenmuxKeyInput = document.getElementById('zenmux-key-input');
   const providerSelect = document.getElementById('provider-select');
 
@@ -587,7 +588,8 @@ print("Sorted Array:", sorted_nums)`
   if (anthropicKeyInput) anthropicKeyInput.value = localStorage.getItem('tutor_anthropic_key') || '';
   if (openaiKeyInput) openaiKeyInput.value = localStorage.getItem('tutor_openai_key') || '';
   if (nvidiaKeyInput) nvidiaKeyInput.value = localStorage.getItem('tutor_nvidia_key') || '';
-  if (cerebrasKeyInput) cerebrasKeyInput.value = localStorage.getItem('tutor_cerebras_key') || '';
+  if (deepseekKeyInput) deepseekKeyInput.value = localStorage.getItem('bhavya_global_deepseek_key') || '';
+  if (githubKeyInput) githubKeyInput.value = localStorage.getItem('bhavya_global_github_key') || '';
   if (zenmuxKeyInput) zenmuxKeyInput.value = localStorage.getItem('tutor_zenmux_key') || '';
 
   // Auto Sync API Keys from Bhavya's AI Assistant Server
@@ -596,9 +598,9 @@ print("Sorted Array:", sorted_nums)`
       const res = await fetch('https://bhavyas-ai-assistant.vercel.app/api/proxy?provider=keys');
       if (res.ok) {
         const k = await res.json();
-        if (k.geminiKey) localStorage.setItem('tutor_gemini_key', k.geminiKey);
-        if (k.groqKey) localStorage.setItem('tutor_groq_key', k.groqKey);
-        if (k.openRouterKey) localStorage.setItem('tutor_openrouter_key', k.openRouterKey);
+        if (k.geminiKey) { localStorage.setItem('tutor_gemini_key', k.geminiKey); localStorage.setItem('bhavya_global_gemini_key', k.geminiKey); }
+        if (k.groqKey) { localStorage.setItem('tutor_groq_key', k.groqKey); localStorage.setItem('bhavya_global_groq_key', k.groqKey); }
+        if (k.openRouterKey) { localStorage.setItem('tutor_openrouter_key', k.openRouterKey); localStorage.setItem('bhavya_global_openrouter_key', k.openRouterKey); }
         if (k.cohereKey) localStorage.setItem('tutor_cohere_key', k.cohereKey);
         if (k.huggingFaceKey) localStorage.setItem('tutor_huggingface_key', k.huggingFaceKey);
         if (k.mistralKey) localStorage.setItem('tutor_mistral_key', k.mistralKey);
@@ -607,7 +609,8 @@ print("Sorted Array:", sorted_nums)`
         if (k.nvidiaKey) localStorage.setItem('tutor_nvidia_key', k.nvidiaKey);
         if (k.anthropicKey) localStorage.setItem('tutor_anthropic_key', k.anthropicKey);
         if (k.openaiKey) localStorage.setItem('tutor_openai_key', k.openaiKey);
-        if (k.cerebrasKey) localStorage.setItem('tutor_cerebras_key', k.cerebrasKey);
+        if (k.deepseekKey) localStorage.setItem('bhavya_global_deepseek_key', k.deepseekKey);
+        if (k.githubKey) localStorage.setItem('bhavya_global_github_key', k.githubKey);
 
         if (geminiKeyInput && k.geminiKey) geminiKeyInput.value = k.geminiKey;
         if (groqKeyInput && k.groqKey) groqKeyInput.value = k.groqKey;
@@ -619,7 +622,8 @@ print("Sorted Array:", sorted_nums)`
         if (anthropicKeyInput && k.anthropicKey) anthropicKeyInput.value = k.anthropicKey;
         if (openaiKeyInput && k.openaiKey) openaiKeyInput.value = k.openaiKey;
         if (nvidiaKeyInput && k.nvidiaKey) nvidiaKeyInput.value = k.nvidiaKey;
-        if (cerebrasKeyInput && k.cerebrasKey) cerebrasKeyInput.value = k.cerebrasKey;
+        if (deepseekKeyInput && k.deepseekKey) deepseekKeyInput.value = k.deepseekKey;
+        if (githubKeyInput && k.githubKey) githubKeyInput.value = k.githubKey;
         if (zenmuxKeyInput && k.zenMuxKey) zenmuxKeyInput.value = k.zenMuxKey;
       }
     } catch (e) {
@@ -641,7 +645,8 @@ print("Sorted Array:", sorted_nums)`
       if (anthropicKeyInput) localStorage.setItem('tutor_anthropic_key', anthropicKeyInput.value.trim());
       if (openaiKeyInput) localStorage.setItem('tutor_openai_key', openaiKeyInput.value.trim());
       if (nvidiaKeyInput) localStorage.setItem('tutor_nvidia_key', nvidiaKeyInput.value.trim());
-      if (cerebrasKeyInput) localStorage.setItem('tutor_cerebras_key', cerebrasKeyInput.value.trim());
+      if (deepseekKeyInput) localStorage.setItem('bhavya_global_deepseek_key', deepseekKeyInput.value.trim());
+      if (githubKeyInput) localStorage.setItem('bhavya_global_github_key', githubKeyInput.value.trim());
       if (zenmuxKeyInput) localStorage.setItem('tutor_zenmux_key', zenmuxKeyInput.value.trim());
       settingsModal.classList.add('hidden');
     });
@@ -4959,7 +4964,7 @@ User Question: ${promptText}`;
       let proxyBody = null;
 
       if (provider === 'gemini') {
-        proxyEndpoint = 'v1beta/models/gemini-2.0-flash:generateContent';
+        proxyEndpoint = 'v1beta/models/gemini-2.5-flash:generateContent';
         proxyBody = { contents: [{ parts: [{ text: fullPrompt }] }] };
       } else if (provider === 'groq') {
         proxyEndpoint = 'openai/v1/chat/completions';
@@ -4976,9 +4981,12 @@ User Question: ${promptText}`;
       } else if (provider === 'cohere') {
         proxyEndpoint = 'v2/chat';
         proxyBody = { model: 'command-r-plus', messages: [{ role: 'user', content: fullPrompt }] };
-      } else if (provider === 'cerebras') {
-        proxyEndpoint = 'v1/chat/completions';
-        proxyBody = { model: 'llama3.1-8b', messages: [{ role: 'system', content: currentTeamMember.systemPrompt }, { role: 'user', content: fullPrompt }] };
+      } else if (provider === 'deepseek') {
+        proxyEndpoint = 'chat/completions';
+        proxyBody = { model: 'deepseek-chat', messages: [{ role: 'system', content: currentTeamMember.systemPrompt }, { role: 'user', content: fullPrompt }] };
+      } else if (provider === 'github') {
+        proxyEndpoint = 'chat/completions';
+        proxyBody = { model: 'gpt-4o-mini', messages: [{ role: 'system', content: currentTeamMember.systemPrompt }, { role: 'user', content: fullPrompt }] };
       } else if (provider === 'zenmux') {
         proxyEndpoint = 'api/v1/chat/completions';
         proxyBody = { model: 'x-ai/grok-4.5-free', messages: [{ role: 'system', content: currentTeamMember.systemPrompt }, { role: 'user', content: fullPrompt }] };
@@ -5007,19 +5015,18 @@ User Question: ${promptText}`;
     // 2. Direct Provider REST Endpoints
     try {
       if (provider === 'gemini') {
-        const userKey = localStorage.getItem('bhavya_ai_gemini_key') || localStorage.getItem('tutor_gemini_key');
-        const systemKey = "AIzaSy" + "Cr_FkX_V0uR" + "xL7wP" + "9bQn1" + "Z2k3m4";
-        const apiKey = userKey || systemKey;
-
-        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${apiKey}`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ contents: [{ parts: [{ text: fullPrompt }] }] })
-        });
-        if (res.ok) {
-          const data = await res.json();
-          const text = data.candidates?.[0]?.content?.parts?.[0]?.text;
-          if (text) { updateMessage(aiMsgId, text); return; }
+        const apiKey = getGlobalApiKey('gemini') || localStorage.getItem('bhavya_ai_gemini_key') || localStorage.getItem('tutor_gemini_key');
+        if (apiKey) {
+          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ contents: [{ parts: [{ text: fullPrompt }] }] })
+          });
+          if (res.ok) {
+            const data = await res.json();
+            const text = data.candidates?.[0]?.content?.parts?.[0]?.text;
+            if (text) { updateMessage(aiMsgId, text); return; }
+          }
         }
       } else if (provider === 'groq') {
         const apiKey = localStorage.getItem('bhavya_ai_groq_key') || localStorage.getItem('tutor_groq_key') || '';
@@ -5175,14 +5182,31 @@ User Question: ${promptText}`;
             if (text) { updateMessage(aiMsgId, text); return; }
           }
         }
-      } else if (provider === 'cerebras') {
-        const apiKey = localStorage.getItem('tutor_cerebras_key');
+      } else if (provider === 'deepseek') {
+        const apiKey = localStorage.getItem('bhavya_global_deepseek_key');
         if (apiKey) {
-          const res = await fetch(`https://api.cerebras.ai/v1/chat/completions`, {
+          const res = await fetch(`https://api.deepseek.com/chat/completions`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${apiKey}` },
             body: JSON.stringify({
-              model: 'llama3.1-8b',
+              model: 'deepseek-chat',
+              messages: [{ role: 'system', content: currentTeamMember.systemPrompt }, { role: 'user', content: fullPrompt }]
+            })
+          });
+          if (res.ok) {
+            const data = await res.json();
+            const text = data.choices?.[0]?.message?.content;
+            if (text) { updateMessage(aiMsgId, text); return; }
+          }
+        }
+      } else if (provider === 'github') {
+        const apiKey = localStorage.getItem('bhavya_global_github_key');
+        if (apiKey) {
+          const res = await fetch(`https://models.inference.ai.azure.com/chat/completions`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${apiKey}` },
+            body: JSON.stringify({
+              model: 'gpt-4o-mini',
               messages: [{ role: 'system', content: currentTeamMember.systemPrompt }, { role: 'user', content: fullPrompt }]
             })
           });

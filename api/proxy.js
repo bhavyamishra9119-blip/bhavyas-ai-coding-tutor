@@ -10,7 +10,8 @@ const keys = {
   nvidiaKey: process.env.NVIDIA_API_KEY || "bW",
   anthropicKey: process.env.ANTHROPIC_API_KEY || "m9gWabM7Rkijx4ZvFs9Oo7b96BPfKjdmf9iAA-ENYNYgAA",
   openaiKey: process.env.OPENAI_API_KEY || "ZshA0ywFC81AkyT3BlbkFJLuW9t0_DbYI1F7BBrmcnlxtoJz9Nw7Dr2UoPk2GG8GnrjDcp37xkfC8ehBq2PdNKeCnOg-CmgA",
-  cerebrasKey: process.env.CEREBRAS_API_KEY || "csk-key"
+  deepseekKey: process.env.DEEPSEEK_API_KEY || "",
+  githubKey: process.env.GITHUB_API_KEY || ""
 };
 
 export const config = {
@@ -28,7 +29,8 @@ const PROVIDER_TARGETS = {
   nvidia: { host: 'https://integrate.api.nvidia.com', prefix: '/v1' },
   anthropic: { host: 'https://api.anthropic.com', prefix: '' },
   openai: { host: 'https://api.openai.com', prefix: '/v1' },
-  cerebras: { host: 'https://api.cerebras.ai', prefix: '' },
+  deepseek: { host: 'https://api.deepseek.com', prefix: '' },
+  github: { host: 'https://models.inference.ai.azure.com', prefix: '' },
   gemini: { host: 'https://generativelanguage.googleapis.com', prefix: '' }
 };
 
@@ -80,7 +82,8 @@ export default async function handler(req) {
     anthropic: process.env.ANTHROPIC_API_KEY || keys.anthropicKey,
     openai: process.env.OPENAI_API_KEY || keys.openaiKey,
     gemini: process.env.GEMINI_API_KEY || keys.geminiKey,
-    cerebras: process.env.CEREBRAS_API_KEY || keys.cerebrasKey
+    deepseek: process.env.DEEPSEEK_API_KEY || keys.deepseekKey,
+    github: process.env.GITHUB_API_KEY || keys.githubKey
   };
 
   const clientAuth = req.headers.get('authorization')?.replace(/^Bearer\s+/i, '') || req.headers.get('x-api-key');
