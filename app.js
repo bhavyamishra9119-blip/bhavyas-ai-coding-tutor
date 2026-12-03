@@ -4983,7 +4983,7 @@ User Question: ${promptText}`;
 
       if (provider === 'gemini') {
         proxyEndpoint = 'v1beta/models/gemini-2.5-flash:generateContent';
-        proxyBody = { contents: [{ parts: [{ text: fullPrompt }] }] };
+        proxyBody = { contents: [{ parts: [{ text: fullPrompt }] }], generationConfig: { thinkingConfig: { thinkingBudget: 0 } } };
       } else if (provider === 'groq') {
         proxyEndpoint = 'openai/v1/chat/completions';
         proxyBody = { model: 'openai/gpt-oss-120b', messages: [{ role: 'system', content: tutorSystemPrompt }, { role: 'user', content: fullPrompt }] };
