@@ -1,10 +1,10 @@
 const keys = {
-  groqKey: process.env.GROQ_API_KEY || "",
-  mistralKey: process.env.MISTRAL_API_KEY || "",
-  sambaNovaKey: process.env.SAMBANOVA_API_KEY || "",
-  openRouterKey: process.env.OPENROUTER_API_KEY || "",
-  anthropicKey: process.env.ANTHROPIC_API_KEY || "m9gWabM7Rkijx4ZvFs9Oo7b96BPfKjdmf9iAA-ENYNYgAA",
-  geminiKey: process.env.GEMINI_API_KEY || ""
+  groqKey: process.env.GROQ_API_KEY || process.env.Groq_Key || "",
+  mistralKey: process.env.MISTRAL_API_KEY || process.env.Mistral_Key || "",
+  sambaNovaKey: process.env.SAMBANOVA_API_KEY || process.env.SambaNova_Key || "",
+  openRouterKey: process.env.OPENROUTER_API_KEY || process.env.OpenRouter_Key || "",
+  anthropicKey: process.env.ANTHROPIC_API_KEY || process.env.Anthropic_Key || "",
+  geminiKey: process.env.GEMINI_API_KEY || process.env.Gemini_Key || ""
 };
 
 export const config = {

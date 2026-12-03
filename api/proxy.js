@@ -1,17 +1,17 @@
 const keys = {
-  geminiKey: process.env.GEMINI_API_KEY || "",
-  groqKey: process.env.GROQ_API_KEY || "",
-  openRouterKey: process.env.OPENROUTER_API_KEY || "",
-  cohereKey: process.env.COHERE_API_KEY || "",
-  huggingFaceKey: process.env.HUGGINGFACE_API_KEY || "",
-  mistralKey: process.env.MISTRAL_API_KEY || "",
-  sambaNovaKey: process.env.SAMBANOVA_API_KEY || "39213cbb-73c0-49cf-84d0-9e7517d0534b",
-  zenMuxKey: process.env.ZENMUX_API_KEY || "",
-  nvidiaKey: process.env.NVIDIA_API_KEY || "bW",
-  anthropicKey: process.env.ANTHROPIC_API_KEY || "m9gWabM7Rkijx4ZvFs9Oo7b96BPfKjdmf9iAA-ENYNYgAA",
-  openaiKey: process.env.OPENAI_API_KEY || "ZshA0ywFC81AkyT3BlbkFJLuW9t0_DbYI1F7BBrmcnlxtoJz9Nw7Dr2UoPk2GG8GnrjDcp37xkfC8ehBq2PdNKeCnOg-CmgA",
-  deepseekKey: process.env.DEEPSEEK_API_KEY || "",
-  githubKey: process.env.GITHUB_API_KEY || ""
+  geminiKey: process.env.GEMINI_API_KEY || process.env.Gemini_Key || "",
+  groqKey: process.env.GROQ_API_KEY || process.env.Groq_Key || "",
+  openRouterKey: process.env.OPENROUTER_API_KEY || process.env.OpenRouter_Key || "",
+  cohereKey: process.env.COHERE_API_KEY || process.env.Cohere_Key || "",
+  huggingFaceKey: process.env.HUGGINGFACE_API_KEY || process.env.HuggingFace_Key || "",
+  mistralKey: process.env.MISTRAL_API_KEY || process.env.Mistral_Key || "",
+  sambaNovaKey: process.env.SAMBANOVA_API_KEY || process.env.SambaNova_Key || "",
+  zenMuxKey: process.env.ZENMUX_API_KEY || process.env.Zenmux_Key || process.env.ZenMux_Key || "",
+  nvidiaKey: process.env.NVIDIA_API_KEY || process.env.NVIDIA_Key || "",
+  anthropicKey: process.env.ANTHROPIC_API_KEY || process.env.Anthropic_Key || "",
+  openaiKey: process.env.OPENAI_API_KEY || process.env.OpenAI_Key || "",
+  deepseekKey: process.env.DEEPSEEK_API_KEY || process.env.DeepSeek_Key || "",
+  githubKey: process.env.GITHUB_API_KEY || process.env.GitHub_Key || ""
 };
 
 export const config = {
