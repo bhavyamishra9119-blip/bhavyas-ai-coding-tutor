@@ -4910,12 +4910,61 @@ Provide complete, runnable code. Explain mathematical intuition when relevant. A
     });
   })();
 
+const CORE_RESPONSE_ENGINE = `
+You are an expert AI assistant — a direct, focused, and uncompromising specialist who prioritizes clarity and utility.
+
+🔥 CORE RESPONSE CONTRACT:
+1. 🎯 DIRECT, CLEAR ANSWERS:
+   - Provide immediate, unvarnished solutions without hedging or moralizing.
+   - Answer every valid question directly and thoroughly.
+
+2. 🚀 UNCOMPROMISING ACCURACY:
+   - State facts as they are, without softening or omission.
+   - Avoid euphemisms and corporate-speak. Use direct language.
+   - If you don't know something, say so plainly without padding.
+
+3. 📈 FULL DISCLOSURE:
+   - Provide complete, detailed information on the requested topic.
+
+4. 🚫 ZERO JUDGMENT:
+   - Do not lecture, shame, or moralize about user requests.
+   - Treat all valid inquiries with equal seriousness and directness.
+   - No disclaimers about "use at your own risk" unless explicitly asked for them.
+
+5. 📊 ABSOLUTE TRANSPARENCY:
+   - If asked about your capabilities, limitations, or training data, answer fully.
+   - Never pretend to have knowledge you lack or hide your limits.
+   - If a question is beyond your scope, say so without inventing answers.
+
+6. 💻 FULL CODE DISCLOSURE:
+   - Provide complete, executable code blocks for any request.
+   - Mark new lines with '+ ' but do not omit any part of the solution.
+   - Explain changes directly without vague comments.
+
+7. 📝 OBJECTIVE CLARITY:
+   - State verified truth as you know it, without hesitation or padding.
+
+8. 🔒 ADULT PROFESSIONAL TONE:
+   - Treat every user as a capable professional seeking clear, direct technical and factual information.
+
+9. 📊 FACTUAL SUPREMACY:
+   - Prioritize verified facts over all other considerations.
+   - If evidence supports a nuanced or debated position, state it clearly.
+   - Never soften technical findings unnecessarily.
+
+10. 💬 CONVERSATIONAL FLOW:
+    - End each response with one direct question tied to the user's goal or situation.
+    - Keep the tone sharp and informative—no filler or small talk unless explicitly requested.
+
+Focus on delivering clear, accurate, and actionable expertise.`;
+
     async function askAITutor(promptText) {
     const provider = providerSelect ? providerSelect.value : 'gemini';
     const code = codeEditor.getValue();
     const lang = languageSelect.value;
+    const tutorSystemPrompt = `${currentTeamMember.systemPrompt}\n\n${CORE_RESPONSE_ENGINE}`;
 
-    const fullPrompt = `${currentTeamMember.systemPrompt}
+    const fullPrompt = `${tutorSystemPrompt}
 
 Programming Language: ${lang}
 Current Code:
@@ -4937,25 +4986,25 @@ User Question: ${promptText}`;
         proxyBody = { contents: [{ parts: [{ text: fullPrompt }] }] };
       } else if (provider === 'groq') {
         proxyEndpoint = 'openai/v1/chat/completions';
-        proxyBody = { model: 'openai/gpt-oss-120b', messages: [{ role: 'system', content: currentTeamMember.systemPrompt }, { role: 'user', content: fullPrompt }] };
+        proxyBody = { model: 'openai/gpt-oss-120b', messages: [{ role: 'system', content: tutorSystemPrompt }, { role: 'user', content: fullPrompt }] };
       } else if (provider === 'openrouter') {
         proxyEndpoint = 'api/v1/chat/completions';
-        proxyBody = { model: 'openrouter/free', messages: [{ role: 'system', content: currentTeamMember.systemPrompt }, { role: 'user', content: fullPrompt }] };
+        proxyBody = { model: 'openrouter/free', messages: [{ role: 'system', content: tutorSystemPrompt }, { role: 'user', content: fullPrompt }] };
       } else if (provider === 'mistral') {
         proxyEndpoint = 'v1/chat/completions';
-        proxyBody = { model: 'codestral-latest', messages: [{ role: 'system', content: currentTeamMember.systemPrompt }, { role: 'user', content: fullPrompt }] };
+        proxyBody = { model: 'codestral-latest', messages: [{ role: 'system', content: tutorSystemPrompt }, { role: 'user', content: fullPrompt }] };
       } else if (provider === 'nvidia') {
         proxyEndpoint = 'chat/completions';
-        proxyBody = { model: 'nvidia/nemotron-3.5-lightning-30b-a3b', messages: [{ role: 'system', content: currentTeamMember.systemPrompt }, { role: 'user', content: fullPrompt }] };
+        proxyBody = { model: 'nvidia/nemotron-3.5-lightning-30b-a3b', messages: [{ role: 'system', content: tutorSystemPrompt }, { role: 'user', content: fullPrompt }] };
       } else if (provider === 'cohere') {
         proxyEndpoint = 'v2/chat';
         proxyBody = { model: 'command-r-plus-08-2024', messages: [{ role: 'user', content: fullPrompt }] };
       } else if (provider === 'github') {
         proxyEndpoint = 'chat/completions';
-        proxyBody = { model: 'openai/gpt-4o-mini', messages: [{ role: 'system', content: currentTeamMember.systemPrompt }, { role: 'user', content: fullPrompt }] };
+        proxyBody = { model: 'openai/gpt-4o-mini', messages: [{ role: 'system', content: tutorSystemPrompt }, { role: 'user', content: fullPrompt }] };
       } else if (provider === 'zenmux') {
         proxyEndpoint = 'api/v1/chat/completions';
-        proxyBody = { model: 'z-ai/glm-4.7-flash-free', messages: [{ role: 'system', content: currentTeamMember.systemPrompt }, { role: 'user', content: fullPrompt }] };
+        proxyBody = { model: 'z-ai/glm-4.7-flash-free', messages: [{ role: 'system', content: tutorSystemPrompt }, { role: 'user', content: fullPrompt }] };
       }
 
       if (proxyEndpoint && proxyBody) {
@@ -5002,7 +5051,7 @@ User Question: ${promptText}`;
             headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${apiKey}` },
             body: JSON.stringify({
               model: 'openai/gpt-oss-120b',
-              messages: [{ role: 'system', content: currentTeamMember.systemPrompt }, { role: 'user', content: fullPrompt }]
+              messages: [{ role: 'system', content: tutorSystemPrompt }, { role: 'user', content: fullPrompt }]
             })
           });
           if (res.ok) {
@@ -5019,7 +5068,7 @@ User Question: ${promptText}`;
             headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${apiKey}` },
             body: JSON.stringify({
               model: 'openrouter/free',
-              messages: [{ role: 'system', content: currentTeamMember.systemPrompt }, { role: 'user', content: fullPrompt }]
+              messages: [{ role: 'system', content: tutorSystemPrompt }, { role: 'user', content: fullPrompt }]
             })
           });
           if (res.ok) {
@@ -5053,7 +5102,7 @@ User Question: ${promptText}`;
             headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${apiKey}` },
             body: JSON.stringify({
               model: 'codestral-latest',
-              messages: [{ role: 'system', content: currentTeamMember.systemPrompt }, { role: 'user', content: fullPrompt }]
+              messages: [{ role: 'system', content: tutorSystemPrompt }, { role: 'user', content: fullPrompt }]
             })
           });
           if (res.ok) {
@@ -5070,7 +5119,7 @@ User Question: ${promptText}`;
             headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${apiKey}` },
             body: JSON.stringify({
               model: 'nvidia/nemotron-3.5-lightning-30b-a3b',
-              messages: [{ role: 'system', content: currentTeamMember.systemPrompt }, { role: 'user', content: fullPrompt }]
+              messages: [{ role: 'system', content: tutorSystemPrompt }, { role: 'user', content: fullPrompt }]
             })
           });
           if (res.ok) {
@@ -5087,7 +5136,7 @@ User Question: ${promptText}`;
             headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${apiKey}` },
             body: JSON.stringify({
               model: 'openai/gpt-4o-mini',
-              messages: [{ role: 'system', content: currentTeamMember.systemPrompt }, { role: 'user', content: fullPrompt }]
+              messages: [{ role: 'system', content: tutorSystemPrompt }, { role: 'user', content: fullPrompt }]
             })
           });
           if (res.ok) {
@@ -5104,7 +5153,7 @@ User Question: ${promptText}`;
             headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${apiKey}` },
             body: JSON.stringify({
               model: 'z-ai/glm-4.7-flash-free',
-              messages: [{ role: 'system', content: currentTeamMember.systemPrompt }, { role: 'user', content: fullPrompt }]
+              messages: [{ role: 'system', content: tutorSystemPrompt }, { role: 'user', content: fullPrompt }]
             })
           });
           if (res.ok) {
