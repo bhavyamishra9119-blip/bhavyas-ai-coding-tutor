@@ -4968,16 +4968,16 @@ User Question: ${promptText}`;
         proxyBody = { contents: [{ parts: [{ text: fullPrompt }] }] };
       } else if (provider === 'groq') {
         proxyEndpoint = 'openai/v1/chat/completions';
-        proxyBody = { model: 'llama-3.3-70b-versatile', messages: [{ role: 'system', content: currentTeamMember.systemPrompt }, { role: 'user', content: fullPrompt }] };
+        proxyBody = { model: 'openai/gpt-oss-120b', messages: [{ role: 'system', content: currentTeamMember.systemPrompt }, { role: 'user', content: fullPrompt }] };
       } else if (provider === 'openrouter') {
         proxyEndpoint = 'api/v1/chat/completions';
-        proxyBody = { model: 'deepseek/deepseek-r1:free', messages: [{ role: 'system', content: currentTeamMember.systemPrompt }, { role: 'user', content: fullPrompt }] };
+        proxyBody = { model: 'openrouter/free', messages: [{ role: 'system', content: currentTeamMember.systemPrompt }, { role: 'user', content: fullPrompt }] };
       } else if (provider === 'mistral') {
         proxyEndpoint = 'v1/chat/completions';
         proxyBody = { model: 'codestral-latest', messages: [{ role: 'system', content: currentTeamMember.systemPrompt }, { role: 'user', content: fullPrompt }] };
       } else if (provider === 'sambanova') {
         proxyEndpoint = 'v1/chat/completions';
-        proxyBody = { model: 'Meta-Llama-3.3-70B-Instruct', messages: [{ role: 'system', content: currentTeamMember.systemPrompt }, { role: 'user', content: fullPrompt }] };
+        proxyBody = { model: 'gpt-oss-120b', messages: [{ role: 'system', content: currentTeamMember.systemPrompt }, { role: 'user', content: fullPrompt }] };
       } else if (provider === 'cohere') {
         proxyEndpoint = 'v2/chat';
         proxyBody = { model: 'command-r-plus', messages: [{ role: 'user', content: fullPrompt }] };
@@ -5035,7 +5035,7 @@ User Question: ${promptText}`;
             method: 'POST',
             headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${apiKey}` },
             body: JSON.stringify({
-              model: 'llama-3.3-70b-versatile',
+              model: 'openai/gpt-oss-120b',
               messages: [{ role: 'system', content: currentTeamMember.systemPrompt }, { role: 'user', content: fullPrompt }]
             })
           });
@@ -5052,7 +5052,7 @@ User Question: ${promptText}`;
             method: 'POST',
             headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${apiKey}` },
             body: JSON.stringify({
-              model: 'deepseek/deepseek-r1:free',
+              model: 'openrouter/free',
               messages: [{ role: 'system', content: currentTeamMember.systemPrompt }, { role: 'user', content: fullPrompt }]
             })
           });
@@ -5103,7 +5103,7 @@ User Question: ${promptText}`;
             method: 'POST',
             headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${apiKey}` },
             body: JSON.stringify({
-              model: 'Meta-Llama-3.3-70B-Instruct',
+              model: 'gpt-oss-120b',
               messages: [{ role: 'system', content: currentTeamMember.systemPrompt }, { role: 'user', content: fullPrompt }]
             })
           });
@@ -5202,7 +5202,7 @@ User Question: ${promptText}`;
       } else if (provider === 'github') {
         const apiKey = localStorage.getItem('bhavya_global_github_key');
         if (apiKey) {
-          const res = await fetch(`https://models.inference.ai.azure.com/chat/completions`, {
+          const res = await fetch(`https://models.github.ai/inference/chat/completions`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${apiKey}` },
             body: JSON.stringify({

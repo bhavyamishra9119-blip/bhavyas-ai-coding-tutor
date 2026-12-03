@@ -75,7 +75,7 @@ export default async function handler(req) {
           'Authorization': 'Bearer ' + keys.groqKey
         },
         body: JSON.stringify({
-          model: 'llama-3.3-70b-versatile',
+          model: 'openai/gpt-oss-120b',
           temperature: 0.05,
           max_tokens: 8192,
           messages: [
@@ -134,7 +134,7 @@ export default async function handler(req) {
             'Authorization': 'Bearer ' + keys.openRouterKey
           },
           body: JSON.stringify({
-            model: 'deepseek/deepseek-r1:free',
+            model: 'openrouter/free',
             temperature: 0.1,
             messages: [
               { role: 'system', content: systemPrompt },
@@ -161,7 +161,7 @@ export default async function handler(req) {
             'Authorization': 'Bearer ' + keys.sambaNovaKey
           },
           body: JSON.stringify({
-            model: 'Meta-Llama-3.3-70B-Instruct',
+            model: 'gpt-oss-120b',
             temperature: 0.05,
             messages: [
               { role: 'system', content: systemPrompt },
