@@ -1,9 +1,7 @@
 const keys = {
   groqKey: process.env.GROQ_API_KEY || process.env.Groq_Key || "",
   mistralKey: process.env.MISTRAL_API_KEY || process.env.Mistral_Key || "",
-  sambaNovaKey: process.env.SAMBANOVA_API_KEY || process.env.SambaNova_Key || "",
   openRouterKey: process.env.OPENROUTER_API_KEY || process.env.OpenRouter_Key || "",
-  anthropicKey: process.env.ANTHROPIC_API_KEY || process.env.Anthropic_Key || "",
   geminiKey: process.env.GEMINI_API_KEY || process.env.Gemini_Key || ""
 };
 
@@ -124,7 +122,7 @@ export default async function handler(req) {
       }
     }
 
-    // 3. Tertiary: OpenRouter DeepSeek-R1 / DeepSeek-V3
+    // 3. Tertiary: OpenRouter Auto-Free
     if (!convertedCode) {
       try {
         const orRes = await fetch('https://openrouter.ai/api/v1/chat/completions', {
@@ -146,60 +144,28 @@ export default async function handler(req) {
         if (orRes.ok) {
           const data = await orRes.json();
           convertedCode = data.choices?.[0]?.message?.content;
-          usedProvider = 'DeepSeek R1';
+          usedProvider = 'OpenRouter Free';
         }
       } catch(e) {}
     }
 
-    // 4. Quaternary: SambaNova Llama 3.3 70B
-    if (!convertedCode) {
+    // 4. Quaternary: Google Gemini 2.5 Flash
+    if (!convertedCode && keys.geminiKey) {
       try {
-        const snRes = await fetch('https://api.sambanova.ai/v1/chat/completions', {
+        const gemRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${keys.geminiKey}`, {
           method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'Authorization': 'Bearer ' + keys.sambaNovaKey
-          },
+          headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            model: 'gpt-oss-120b',
-            temperature: 0.05,
-            messages: [
-              { role: 'system', content: systemPrompt },
-              { role: 'user', content: userPrompt }
-            ]
+            systemInstruction: { parts: [{ text: systemPrompt }] },
+            contents: [{ role: 'user', parts: [{ text: userPrompt }] }],
+            generationConfig: { temperature: 0.05 }
           })
         });
 
-        if (snRes.ok) {
-          const data = await snRes.json();
-          convertedCode = data.choices?.[0]?.message?.content;
-          usedProvider = 'SambaNova Llama 3.3';
-        }
-      } catch(e) {}
-    }
-
-    // 5. Quinary: Anthropic Claude 3.5 / 3.7 Sonnet
-    if (!convertedCode) {
-      try {
-        const anthRes = await fetch('https://api.anthropic.com/v1/messages', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'x-api-key': keys.anthropicKey,
-            'anthropic-version': '2023-06-01'
-          },
-          body: JSON.stringify({
-            model: 'claude-3-7-sonnet-20250219',
-            max_tokens: 4096,
-            system: systemPrompt,
-            messages: [{ role: 'user', content: userPrompt }]
-          })
-        });
-
-        if (anthRes.ok) {
-          const data = await anthRes.json();
-          convertedCode = data.content?.[0]?.text;
-          usedProvider = 'Anthropic Claude';
+        if (gemRes.ok) {
+          const data = await gemRes.json();
+          convertedCode = data.candidates?.[0]?.content?.parts?.[0]?.text;
+          usedProvider = 'Google Gemini 2.5 Flash';
         }
       } catch(e) {}
     }

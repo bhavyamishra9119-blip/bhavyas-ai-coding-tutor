@@ -3,14 +3,9 @@ const keys = {
   groqKey: process.env.GROQ_API_KEY || process.env.Groq_Key || "",
   openRouterKey: process.env.OPENROUTER_API_KEY || process.env.OpenRouter_Key || "",
   cohereKey: process.env.COHERE_API_KEY || process.env.Cohere_Key || "",
-  huggingFaceKey: process.env.HUGGINGFACE_API_KEY || process.env.HuggingFace_Key || "",
   mistralKey: process.env.MISTRAL_API_KEY || process.env.Mistral_Key || "",
-  sambaNovaKey: process.env.SAMBANOVA_API_KEY || process.env.SambaNova_Key || "",
   zenMuxKey: process.env.ZENMUX_API_KEY || process.env.Zenmux_Key || process.env.ZenMux_Key || "",
   nvidiaKey: process.env.NVIDIA_API_KEY || process.env.NVIDIA_Key || "",
-  anthropicKey: process.env.ANTHROPIC_API_KEY || process.env.Anthropic_Key || "",
-  openaiKey: process.env.OPENAI_API_KEY || process.env.OpenAI_Key || "",
-  deepseekKey: process.env.DEEPSEEK_API_KEY || process.env.DeepSeek_Key || "",
   githubKey: process.env.GITHUB_API_KEY || process.env.GitHub_Key || ""
 };
 
@@ -23,13 +18,8 @@ const PROVIDER_TARGETS = {
   openrouter: { host: 'https://openrouter.ai', prefix: '' },
   cohere: { host: 'https://api.cohere.com', prefix: '' },
   mistral: { host: 'https://api.mistral.ai', prefix: '' },
-  sambanova: { host: 'https://api.sambanova.ai', prefix: '' },
-  huggingface: { host: 'https://router.huggingface.co', prefix: '' },
   zenmux: { host: 'https://zenmux.ai', prefix: '' },
   nvidia: { host: 'https://integrate.api.nvidia.com', prefix: '/v1' },
-  anthropic: { host: 'https://api.anthropic.com', prefix: '' },
-  openai: { host: 'https://api.openai.com', prefix: '/v1' },
-  deepseek: { host: 'https://api.deepseek.com', prefix: '' },
   github: { host: 'https://models.github.ai', prefix: '/inference' },
   gemini: { host: 'https://generativelanguage.googleapis.com', prefix: '' }
 };
@@ -41,7 +31,7 @@ export default async function handler(req) {
       headers: {
         'Access-Control-Allow-Origin': '*',
         'Access-Control-Allow-Methods': 'GET, POST, OPTIONS, PUT, DELETE',
-        'Access-Control-Allow-Headers': 'Content-Type, Authorization, x-api-key, anthropic-version'
+        'Access-Control-Allow-Headers': 'Content-Type, Authorization'
       }
     });
   }
@@ -75,24 +65,17 @@ export default async function handler(req) {
     openrouter: process.env.OPENROUTER_API_KEY || keys.openRouterKey,
     cohere: process.env.COHERE_API_KEY || keys.cohereKey,
     mistral: process.env.MISTRAL_API_KEY || keys.mistralKey,
-    sambanova: process.env.SAMBANOVA_API_KEY || keys.sambaNovaKey,
-    huggingface: process.env.HUGGINGFACE_API_KEY || keys.huggingFaceKey,
     zenmux: process.env.ZENMUX_API_KEY || keys.zenMuxKey,
     nvidia: process.env.NVIDIA_API_KEY || keys.nvidiaKey,
-    anthropic: process.env.ANTHROPIC_API_KEY || keys.anthropicKey,
-    openai: process.env.OPENAI_API_KEY || keys.openaiKey,
     gemini: process.env.GEMINI_API_KEY || keys.geminiKey,
-    deepseek: process.env.DEEPSEEK_API_KEY || keys.deepseekKey,
     github: process.env.GITHUB_API_KEY || keys.githubKey
   };
 
-  const clientAuth = req.headers.get('authorization')?.replace(/^Bearer\s+/i, '') || req.headers.get('x-api-key');
+  const clientAuth = req.headers.get('authorization')?.replace(/^Bearer\s+/i, '');
   const activeKey = (clientAuth && clientAuth.length > 15 && clientAuth !== 'test_key') ? clientAuth : providerKeys[provider];
 
   if (activeKey) {
-    if (provider === 'anthropic') {
-      cleanHeaders.set('x-api-key', activeKey);
-    } else if (provider === 'gemini') {
+    if (provider === 'gemini') {
       cleanHeaders.set('x-goog-api-key', activeKey);
     } else {
       cleanHeaders.set('authorization', `Bearer ${activeKey}`);
@@ -103,7 +86,6 @@ export default async function handler(req) {
   if (contentType) cleanHeaders.set('content-type', contentType);
   cleanHeaders.set('accept', 'application/json');
   cleanHeaders.set('user-agent', 'Mozilla/5.0');
-  if (provider === 'anthropic') cleanHeaders.set('anthropic-version', '2023-06-01');
 
   try {
     const fetchOptions = {
